@@ -643,6 +643,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def _same_origin(self, origin):
         port = self.server.server_port
+        parsed = urlparse(origin)
+        origin_host = parsed.hostname or ""
+        origin_port = parsed.port or port
+        if origin_port == port and (origin_host in self.LOCAL_HOSTS or origin_host.startswith("100.")):
+            return True
         return origin in ("http://localhost:%d" % port, "http://127.0.0.1:%d" % port, "http://[::1]:%d" % port)
 
     def _cors_allowed(self, origin):
@@ -654,8 +659,10 @@ class Handler(BaseHTTPRequestHandler):
         rebinding), and any POST whose Origin isn't this app's own page (cross-site request forgery). Receivers,
         scripts and curl send no Origin header and are not affected."""
         host = (self.headers.get("Host") or "").strip().lower()
-        if host and (host if host.endswith("]") else host.rsplit(":", 1)[0]) not in self.LOCAL_HOSTS:
-            return "unknown host"
+        if host:
+            clean_host = host if host.endswith("]") else host.rsplit(":", 1)[0]
+            if clean_host not in self.LOCAL_HOSTS and not clean_host.startswith("100."):
+                return "unknown host"
         origin = self.headers.get("Origin")
         if post and origin and not self._same_origin(origin) and not self._cors_allowed(origin):
             return "cross-site request refused"
@@ -1165,7 +1172,7 @@ def main():
         print(json.dumps(APP.catalog.facets(), indent=1))
         return
 
-    srv = ThreadingHTTPServer(("127.0.0.1", cfg["port"]), Handler)
+    srv = ThreadingHTTPServer(("0.0.0.0", cfg["port"]), Handler)
     srv.daemon_threads = True
     print("%s v%s  ->  %s" % (BRAND["name"], VERSION, url))
     if not args.no_scan:
