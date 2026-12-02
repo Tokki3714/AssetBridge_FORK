@@ -1,16 +1,16 @@
 {
-  "name": "AssetBridge",
-  "wordmark": "ASSETBRIDGE",
+  "name": "TokkiBridge",
+  "wordmark": "TOKKIBRIDGE",
   "wordmark_accent_letter": -1,
-  "exe_name": "AssetBridge",
-  "app_id": "AssetBridge.App",
+  "exe_name": "TokkiBridge",
+  "app_id": "TokkiBridge.App",
   "publisher": "",
   "accent": "teal",
   "icon_svg": "icons/mark.svg",
   "manifest": "asset.json",
   "format_name": "Asset Format",
   "ports": {
-    "web": 8642,
+    "web": 9000,
     "c4d": 24981,
     "blender": 24982
   },
